@@ -1,0 +1,6 @@
+{
+  "name": "NaNu Construction",
+  "description": "House construction, turnkey homes, architectural planning, and renovation services in Prayagraj, Uttar Pradesh. Request a free construction cost estimate.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
