@@ -472,3 +472,583 @@
     opacity: 1;
   }
 }
+
+/* ==========================================================================
+   Feature 2: Hero Ken Burns Cinematic Slow Motion + Blueprint Preloader
+   ========================================================================== */
+@keyframes heroKenBurns {
+  0% {
+    transform: scale(1.06) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.14) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+
+.hero-ken-burns {
+  transform-origin: right center;
+  animation: heroKenBurns 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes preloaderDraw {
+  0% {
+    stroke-dashoffset: 920;
+    opacity: 0.4;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes preloaderFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes preloaderBarFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.preloader-blueprint-path {
+  stroke-dasharray: 920;
+  stroke-dashoffset: 920;
+  animation: preloaderDraw 820ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.preloader-logo {
+  animation: preloaderFadeUp 460ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.preloader-subtitle {
+  animation: preloaderFadeUp 460ms 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.preloader-bar {
+  transform-origin: left center;
+  animation: preloaderBarFill 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ==========================================================================
+   Feature 4: Project Lightbox Zoom Entrance
+   ========================================================================== */
+@keyframes lightboxBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lightboxPanelIn {
+  from {
+    opacity: 0;
+    transform: scale(0.93) translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.lightbox-backdrop {
+  animation: lightboxBackdropIn 200ms ease-out both;
+}
+
+.lightbox-panel {
+  animation: lightboxPanelIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ken-burns,
+  .preloader-blueprint-path,
+  .preloader-logo,
+  .preloader-subtitle,
+  .preloader-bar,
+  .lightbox-backdrop,
+  .lightbox-panel {
+    animation: none !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ==========================================================================
+   Header Logo Animated Construction Worker Scene (original logo untouched)
+   ========================================================================== */
+@keyframes logoWorkerBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 0.8px, 0);
+  }
+}
+
+@keyframes logoArmSwing {
+  0%, 100% {
+    transform: rotate(-18deg);
+  }
+  28% {
+    transform: rotate(22deg);
+  }
+  42% {
+    transform: rotate(-10deg);
+  }
+  65% {
+    transform: rotate(24deg);
+  }
+  80% {
+    transform: rotate(-14deg);
+  }
+}
+
+@keyframes logoTapSparks {
+  0%, 24%, 34%, 61%, 72%, 100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  28%, 65% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes logoCraneHoist {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  45% {
+    transform: translate3d(0, 5px, 0);
+  }
+  60% {
+    transform: translate3d(0, 5px, 0);
+  }
+}
+
+@keyframes logoBrickOne {
+  0%, 10% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  20%, 82% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  94%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes logoBrickTwo {
+  0%, 34% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  46%, 82% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  94%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes logoRoofDrop {
+  0%, 58% {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+  70%, 86% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  96%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.logo-worker-body {
+  animation: logoWorkerBob 1.8s ease-in-out infinite;
+}
+
+.logo-worker-arm {
+  transform-box: view-box;
+  transform-origin: 13.5px 23.2px;
+  animation: logoArmSwing 2.1s ease-in-out infinite;
+}
+
+.logo-sparks {
+  transform-box: view-box;
+  transform-origin: 20.5px 23.5px;
+  animation: logoTapSparks 2.1s ease-in-out infinite;
+}
+
+.logo-crane-hoist {
+  animation: logoCraneHoist 5.4s ease-in-out infinite;
+}
+
+.logo-brick-1 {
+  animation: logoBrickOne 5.4s ease-out infinite;
+}
+
+.logo-brick-2 {
+  animation: logoBrickTwo 5.4s ease-out infinite;
+}
+
+.logo-brick-roof {
+  animation: logoRoofDrop 5.4s cubic-bezier(0.22, 1.3, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-worker-body,
+  .logo-worker-arm,
+  .logo-sparks,
+  .logo-crane-hoist,
+  .logo-brick-1,
+  .logo-brick-2,
+  .logo-brick-roof {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .logo-sparks {
+    opacity: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   WhatsApp Animated Gesturing Engineer Mascot ("Chat & Relax!")
+   ========================================================================== */
+@keyframes waMascotFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes waMascotHeadNod {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(5deg);
+  }
+  38% {
+    transform: rotate(-3deg);
+  }
+  60% {
+    transform: rotate(3.5deg);
+  }
+  80% {
+    transform: rotate(0deg);
+  }
+}
+
+/* Inviting wave + gentle point toward the green WhatsApp chat button on the right */
+@keyframes waMascotBeckonArm {
+  0%, 100% {
+    transform: rotate(6deg);
+  }
+  18% {
+    transform: rotate(-18deg);
+  }
+  32% {
+    transform: rotate(2deg);
+  }
+  46% {
+    transform: rotate(-20deg);
+  }
+  64% {
+    transform: rotate(24deg);
+  }
+  78% {
+    transform: rotate(36deg);
+  }
+  90% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes waMascotRelaxArm {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(4.5deg);
+  }
+}
+
+@keyframes waMascotBlink {
+  0%, 44%, 48%, 92%, 96%, 100% {
+    transform: scaleY(1);
+  }
+  46%, 94% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes waMascotSteam {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 2px, 0) scale(0.8);
+  }
+  35% {
+    opacity: 0.78;
+    transform: translate3d(0, -2.5px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-1.5px, -8px, 0) scale(1.15);
+  }
+}
+
+@keyframes waBubblePop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes waBubbleDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes waPulseRing {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.55;
+  }
+  75%, 100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+.wa-mascot-body {
+  animation: waMascotFloat 2.8s ease-in-out infinite;
+}
+
+.wa-mascot-head {
+  transform-box: view-box;
+  transform-origin: 36px 34px;
+  animation: waMascotHeadNod 4.2s ease-in-out infinite;
+}
+
+.wa-mascot-beckon {
+  transform-box: view-box;
+  transform-origin: 48px 41px;
+  animation: waMascotBeckonArm 3.6s ease-in-out infinite;
+}
+
+.wa-mascot-relax {
+  transform-box: view-box;
+  transform-origin: 24px 42px;
+  animation: waMascotRelaxArm 3.2s ease-in-out infinite;
+}
+
+.wa-mascot-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: waMascotBlink 4.6s ease-in-out infinite;
+}
+
+.wa-mascot-steam-1 {
+  animation: waMascotSteam 2.2s ease-out infinite;
+}
+
+.wa-mascot-steam-2 {
+  animation: waMascotSteam 2.2s 0.9s ease-out infinite;
+}
+
+.wa-speech-bubble {
+  transform-origin: right bottom;
+  animation:
+    waBubblePop 380ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    waBubbleDrift 3.4s 420ms ease-in-out infinite;
+}
+
+.wa-pulse-ring {
+  animation: waPulseRing 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.group:hover .wa-mascot-body {
+  animation-duration: 1.5s;
+}
+
+.group:hover .wa-mascot-beckon {
+  animation-duration: 2.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wa-mascot-body,
+  .wa-mascot-head,
+  .wa-mascot-beckon,
+  .wa-mascot-relax,
+  .wa-mascot-eye,
+  .wa-mascot-steam-1,
+  .wa-mascot-steam-2,
+  .wa-speech-bubble,
+  .wa-pulse-ring {
+    animation: none !important;
+    transform: none !important;
+  }
+  .wa-pulse-ring,
+  .wa-mascot-steam-1,
+  .wa-mascot-steam-2 {
+    opacity: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   Animated "NaNu Construction" Brand Signature Next to Every Section Title
+   (Word-by-word self-writing reveal with exact brand casing)
+   ========================================================================== */
+@keyframes brandWriteWord1 {
+  0% {
+    max-width: 0%;
+    opacity: 1;
+    border-right-color: #f5a000;
+  }
+  18% {
+    max-width: 100%;
+    opacity: 1;
+    border-right-color: #f5a000;
+  }
+  21%, 88% {
+    max-width: 100%;
+    opacity: 1;
+    border-right-color: transparent;
+  }
+  95%, 100% {
+    max-width: 100%;
+    opacity: 0;
+    border-right-color: transparent;
+  }
+}
+
+@keyframes brandWriteWord2 {
+  0%, 22% {
+    max-width: 0%;
+    opacity: 0;
+    border-right-color: transparent;
+  }
+  24% {
+    max-width: 0%;
+    opacity: 1;
+    border-right-color: #f5a000;
+  }
+  58% {
+    max-width: 100%;
+    opacity: 1;
+    border-right-color: #f5a000;
+  }
+  63%, 88% {
+    max-width: 100%;
+    opacity: 1;
+    border-right-color: transparent;
+  }
+  95%, 100% {
+    max-width: 100%;
+    opacity: 0;
+    border-right-color: transparent;
+  }
+}
+
+@keyframes brandRoofPulse {
+  0%, 100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  12% {
+    stroke-dashoffset: 24;
+    opacity: 0.7;
+  }
+  30% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes brandRuleBreathe {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.9;
+  }
+  58% {
+    transform: scaleX(1.28);
+    opacity: 1;
+  }
+}
+
+.brand-write-word {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid transparent;
+  padding-right: 1px;
+  will-change: max-width, opacity;
+}
+
+.brand-write-word-1 {
+  animation: brandWriteWord1 6s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
+.brand-write-word-2 {
+  animation: brandWriteWord2 6s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
+.brand-mark-roof {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: brandRoofPulse 6s ease-in-out infinite;
+}
+
+.brand-mark-rule {
+  transform-origin: left center;
+  animation: brandRuleBreathe 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-write-word-1,
+  .brand-write-word-2,
+  .brand-mark-roof,
+  .brand-mark-rule {
+    animation: none !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+    max-width: none !important;
+    opacity: 1 !important;
+    border-right-color: transparent !important;
+  }
+}
+
+

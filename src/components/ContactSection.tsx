@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import { Phone, MapPin, Clock, MessageCircle, ExternalLink, ArrowUpRight } from 'lucide-react';
 import { BUSINESS, buildWhatsAppUrl, type Language, type Translations } from '../data/translations';
+import { SITE_IMAGES } from '../lib/images';
+import { SectionBrandMark } from './SectionBrandMark';
 
 interface ContactSectionProps {
   t: Translations;
@@ -8,12 +11,13 @@ interface ContactSectionProps {
 
 export function ContactSection({ t, lang }: ContactSectionProps) {
   const address = lang === 'hi' ? BUSINESS.addressHi : BUSINESS.addressEn;
+  const [cardImgFailed, setCardImgFailed] = useState(false);
 
   return (
     <section id="contact" className="py-16 sm:py-24 bg-white overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="anim-contact-head max-w-2xl mb-12" data-scroll-anim>
-          <p className="text-sm font-semibold text-[#B46E00] mb-2">{t.contact.kicker}</p>
+          <SectionBrandMark kicker={t.contact.kicker} className="mb-2.5" />
           <h2 className="text-3xl sm:text-4xl font-bold text-[#062D55] leading-tight">
             {t.contact.heading}
           </h2>
@@ -30,7 +34,31 @@ export function ContactSection({ t, lang }: ContactSectionProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           {/* Left column: Address, Hours & Map placeholder */}
           <div className="lg:col-span-5 flex flex-col gap-6 anim-contact-zoom-in" data-scroll-anim>
-            <div className="rounded-2xl border border-[#D0D0D0] bg-[#F5F7FA] p-6 sm:p-7 space-y-5">
+            <div className="rounded-2xl border border-[#D0D0D0] bg-[#F5F7FA] overflow-hidden">
+              {!cardImgFailed && (
+                <div className="relative h-36 w-full bg-[#062D55] overflow-hidden">
+                  <img
+                    src={SITE_IMAGES.modernG1}
+                    alt={
+                      lang === 'hi'
+                        ? 'आधुनिक स्वतंत्र पारिवारिक मकान निर्माण'
+                        : 'Modern completed family residence construction'
+                    }
+                    onError={() => setCardImgFailed(true)}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-center"
+                  />
+                  <div
+                    className="absolute inset-0 bg-gradient-to-t from-[#041F3B]/80 via-[#041F3B]/25 to-transparent pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <span className="absolute bottom-2.5 left-4 text-[11px] font-semibold text-white tracking-wide">
+                    {lang === 'hi' ? 'के.एल. कीडगंज, प्रयागराज' : 'K.L. Kydgunj, Prayagraj'}
+                  </span>
+                </div>
+              )}
+              <div className="p-6 sm:p-7 space-y-5">
               <div className="flex items-start gap-3.5">
                 <div className="w-10 h-10 rounded-lg bg-[#062D55] flex items-center justify-center shrink-0">
                   <Phone className="w-5 h-5 text-[#F5A000]" aria-hidden="true" />
@@ -79,6 +107,7 @@ export function ContactSection({ t, lang }: ContactSectionProps) {
                   <p className="mt-1 text-sm text-[#525860]">{t.contact.hoursPlaceholder}</p>
                 </div>
               </div>
+            </div>
             </div>
 
             {/* Embedded Google Map placeholder for K.L. Kydgunj, Prayagraj

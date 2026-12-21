@@ -21,15 +21,22 @@ import {
   Quote,
   Star,
   StarHalf,
+  Maximize2,
 } from 'lucide-react';
 import {
   BUSINESS,
   buildWhatsAppUrl,
+  type Language,
   type ServiceLocalized,
   type Translations,
   type WhyChooseLocalized,
 } from '../data/translations';
 import { ArchitecturalVisual } from './ArchitecturalVisual';
+import { PROJECT_IMAGES, SITE_IMAGES } from '../lib/images';
+import { SectionBrandMark } from './SectionBrandMark';
+import { TiltCard } from './TiltCard';
+import { ProjectLightbox } from './ProjectLightbox';
+import { ProcessFloorProgress } from './BuildProgressRail';
 
 const SERVICE_ICON_MAP: Record<ServiceLocalized['icon'], typeof Home> = {
   home: Home,
@@ -49,9 +56,19 @@ const WHY_ICON_MAP: Record<WhyChooseLocalized['icon'], typeof ShieldCheck> = {
   phone: PhoneCall,
 };
 
-function SectionActionStrip({ t }: { t: Translations }) {
+function SectionActionStrip({
+  t,
+  compactMobile = false,
+}: {
+  t: Translations;
+  compactMobile?: boolean;
+}) {
   return (
-    <div className="mt-10 pt-8 border-t border-[#EAECEF] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div
+      className={`${
+        compactMobile ? 'mt-6 pt-5 sm:mt-10 sm:pt-8 gap-3 sm:gap-4' : 'mt-10 pt-8 gap-4'
+      } border-t border-[#EAECEF] flex flex-col sm:flex-row sm:items-center justify-between`}
+    >
       <p className="text-sm font-medium text-[#525860]">{t.services.stripText}</p>
       <div className="flex flex-wrap items-center gap-3">
         <a
@@ -75,12 +92,14 @@ function SectionActionStrip({ t }: { t: Translations }) {
   );
 }
 
-export function ServicesSection({ t }: { t: Translations }) {
+export function ServicesSection({ t, lang }: { t: Translations; lang: Language }) {
+  const [bannerFailed, setBannerFailed] = useState(false);
+
   return (
     <section id="services" className="py-16 sm:py-24 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="anim-service-head max-w-2xl mb-12" data-scroll-anim>
-          <p className="text-sm font-semibold text-[#B46E00] mb-2">{t.services.kicker}</p>
+        <div className="anim-service-head max-w-2xl mb-10" data-scroll-anim>
+          <SectionBrandMark kicker={t.services.kicker} className="mb-2.5" />
           <h2 className="text-3xl sm:text-4xl font-bold text-[#062D55] leading-tight">
             {t.services.heading}
           </h2>
@@ -92,42 +111,82 @@ export function ServicesSection({ t }: { t: Translations }) {
           <p className="mt-4 text-base text-[#525860] leading-relaxed">{t.services.subheading}</p>
         </div>
 
+        {/* Construction Site Visual Strip */}
+        <div
+          data-scroll-anim
+          className="anim-service-head relative mb-10 rounded-2xl overflow-hidden border border-[#D0D0D0] bg-[#062D55] h-44 sm:h-56"
+        >
+          {!bannerFailed && (
+            <img
+              src={SITE_IMAGES.activeStructure}
+              alt={
+                lang === 'hi'
+                  ? 'प्रयागराज में सक्रिय आरसीसी छत स्लैब और ईंट चिनाई निर्माण कार्य'
+                  : 'Active RCC roof slab reinforcement, shuttering, and brick masonry construction site'
+              }
+              onError={() => setBannerFailed(true)}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover object-center"
+            />
+          )}
+          <div
+            className="absolute inset-0 bg-gradient-to-r from-[#041F3B]/90 via-[#062D55]/60 to-transparent pointer-events-none"
+            aria-hidden="true"
+          />
+          <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-8 max-w-xl">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#F5A000]">
+              {lang === 'hi' ? 'सक्रिय निर्माण कार्य' : 'Active site execution'}
+            </p>
+            <p className="mt-1.5 text-lg sm:text-2xl font-bold text-white leading-snug">
+              {lang === 'hi'
+                ? 'आरसीसी ढांचा · ईंट चिनाई · टर्नकी फ़िनिशिंग'
+                : 'RCC Structure · Brick Masonry · Turnkey Finishing'}
+            </p>
+          </div>
+          <span className="hidden sm:block absolute top-4 right-5 text-[10px] font-semibold tracking-[0.12em] uppercase text-white/85 drop-shadow">
+            {t.projects.representativeLabel}
+          </span>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {t.services.items.map((service, idx) => {
             const Icon = SERVICE_ICON_MAP[service.icon];
             const animStyle = { '--anim-delay': `${idx * 75}ms` } as CSSProperties;
             return (
-              <article
+              <TiltCard
                 key={service.id}
-                data-scroll-anim
                 style={animStyle}
-                className="anim-service-card group flex flex-col h-full rounded-2xl border border-[#D0D0D0] bg-white p-6 sm:p-7 hover:border-[#062D55]/50 hover:shadow-[0_10px_28px_rgba(6,45,85,0.07)] transition-all duration-200"
+                maxTilt={4}
+                className="anim-service-card group flex flex-col h-full rounded-2xl border border-[#D0D0D0] bg-white hover:border-[#062D55]/50 hover:shadow-[0_14px_32px_rgba(6,45,85,0.1)] transition-[border-color,box-shadow] duration-200"
               >
-                <div className="flex items-center justify-between gap-4 mb-5">
-                  <div className="w-11 h-11 rounded-xl bg-[#F5F7FA] border border-[#EAECEF] flex items-center justify-center text-[#062D55] group-hover:bg-[#062D55] group-hover:text-[#F5A000] transition-colors">
-                    <Icon className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />
+                <article className="flex flex-col h-full p-6 sm:p-7">
+                  <div className="flex items-center justify-between gap-4 mb-5">
+                    <div className="w-11 h-11 rounded-xl bg-[#F5F7FA] border border-[#EAECEF] flex items-center justify-center text-[#062D55] group-hover:bg-[#062D55] group-hover:text-[#F5A000] transition-colors">
+                      <Icon className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />
+                    </div>
+                    <span className="text-xs font-medium text-[#525860]">{service.scopeNote}</span>
                   </div>
-                  <span className="text-xs font-medium text-[#525860]">{service.scopeNote}</span>
-                </div>
 
-                <h3 className="text-lg font-bold text-[#062D55] leading-snug">{service.title}</h3>
-                <p className="mt-2.5 text-sm text-[#525860] leading-relaxed flex-1">
-                  {service.description}
-                </p>
+                  <h3 className="text-lg font-bold text-[#062D55] leading-snug">{service.title}</h3>
+                  <p className="mt-2.5 text-sm text-[#525860] leading-relaxed flex-1">
+                    {service.description}
+                  </p>
 
-                <div className="mt-5 pt-4 border-t border-[#EAECEF]">
-                  <a
-                    href={buildWhatsAppUrl(service.whatsappTopic)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#062D55] hover:text-[#B46E00] transition-colors min-h-[36px]"
-                  >
-                    <MessageCircle className="w-4 h-4 text-[#F5A000]" aria-hidden="true" />
-                    <span>{t.services.ctaLink}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#525860]" aria-hidden="true" />
-                  </a>
-                </div>
-              </article>
+                  <div className="mt-5 pt-4 border-t border-[#EAECEF]">
+                    <a
+                      href={buildWhatsAppUrl(service.whatsappTopic)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm font-bold text-[#062D55] hover:text-[#B46E00] transition-colors min-h-[36px]"
+                    >
+                      <MessageCircle className="w-4 h-4 text-[#F5A000]" aria-hidden="true" />
+                      <span>{t.services.ctaLink}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[#525860]" aria-hidden="true" />
+                    </a>
+                  </div>
+                </article>
+              </TiltCard>
             );
           })}
         </div>
@@ -138,7 +197,9 @@ export function ServicesSection({ t }: { t: Translations }) {
   );
 }
 
-export function WhyChooseSection({ t }: { t: Translations }) {
+export function WhyChooseSection({ t, lang }: { t: Translations; lang: Language }) {
+  const [aboutImgFailed, setAboutImgFailed] = useState(false);
+
   return (
     <section
       id="about"
@@ -146,10 +207,10 @@ export function WhyChooseSection({ t }: { t: Translations }) {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          {/* Left column: Honest introduction & placeholder proof counters */}
+          {/* Left column: Honest introduction, site inspection photo & placeholder proof counters */}
           <div className="anim-about-left lg:col-span-5 space-y-6" data-scroll-anim>
             <div>
-              <p className="text-sm font-semibold text-[#B46E00] mb-2">{t.about.kicker}</p>
+              <SectionBrandMark kicker={t.about.kicker} className="mb-2.5" />
               <h2 className="text-3xl sm:text-4xl font-bold text-[#062D55] leading-tight">
                 {t.about.heading}
               </h2>
@@ -160,6 +221,33 @@ export function WhyChooseSection({ t }: { t: Translations }) {
               />
               <p className="mt-4 text-base text-[#525860] leading-relaxed">{t.about.body}</p>
             </div>
+
+            {!aboutImgFailed && (
+              <figure className="relative rounded-2xl overflow-hidden border border-[#D0D0D0] bg-[#062D55]">
+                <img
+                  src={SITE_IMAGES.aboutInspection}
+                  alt={
+                    lang === 'hi'
+                      ? 'निर्माण स्थल पर नक्शे की जांच करते सिविल इंजीनियर और साइट सुपरवाइज़र'
+                      : 'Civil engineer and site supervisor inspecting architectural blueprints on an active construction site'
+                  }
+                  onError={() => setAboutImgFailed(true)}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="w-full aspect-[4/3] object-cover object-top"
+                />
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#041F3B]/85 via-[#041F3B]/45 to-transparent px-4 py-3 flex items-center justify-between gap-2 text-xs text-white">
+                  <span className="font-semibold">
+                    {lang === 'hi'
+                      ? 'साइट निरीक्षण और गुणवत्ता जांच'
+                      : 'On-site supervision & drawing checks'}
+                  </span>
+                  <span className="text-[10px] font-medium tracking-[0.08em] uppercase text-white/80 shrink-0">
+                    {t.projects.representativeLabel}
+                  </span>
+                </figcaption>
+              </figure>
+            )}
 
             <div className="rounded-2xl border border-[#D0D0D0] bg-white p-6">
               <div className="grid grid-cols-3 gap-4 divide-x divide-[#EAECEF]">
@@ -236,16 +324,33 @@ export function WhyChooseSection({ t }: { t: Translations }) {
   );
 }
 
-export function ProcessSection({ t }: { t: Translations }) {
+export function ProcessSection({ t, lang }: { t: Translations; lang: Language }) {
+  const [bgFailed, setBgFailed] = useState(false);
+
   return (
     <section
       id="process"
       className="py-16 sm:py-24 bg-[#062D55] text-white relative overflow-hidden"
     >
-      <div className="absolute inset-0 blueprint-grid opacity-55 pointer-events-none" aria-hidden="true" />
+      {!bgFailed && (
+        <img
+          src={SITE_IMAGES.activeStructure}
+          alt=""
+          aria-hidden="true"
+          onError={() => setBgFailed(true)}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-20 pointer-events-none"
+        />
+      )}
+      <div
+        className="absolute inset-0 bg-gradient-to-b from-[#041F3B]/88 via-[#062D55]/82 to-[#041F3B]/92 pointer-events-none"
+        aria-hidden="true"
+      />
+      <div className="absolute inset-0 blueprint-grid opacity-35 pointer-events-none" aria-hidden="true" />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="anim-process-head max-w-2xl mb-12 lg:mb-14" data-scroll-anim>
-          <p className="text-sm font-semibold text-[#F5A000] mb-2">{t.process.kicker}</p>
+        <div className="anim-process-head max-w-2xl mb-10" data-scroll-anim>
+          <SectionBrandMark tone="dark" kicker={t.process.kicker} className="mb-2.5" />
           <h2 className="text-3xl sm:text-4xl font-bold text-white leading-tight">
             {t.process.heading}
           </h2>
@@ -256,6 +361,9 @@ export function ProcessSection({ t }: { t: Translations }) {
           />
           <p className="mt-4 text-base text-[#CBD5E1] leading-relaxed">{t.process.subheading}</p>
         </div>
+
+        {/* Live Floor-by-Floor House Builder strip (visible on mobile & desktop) */}
+        <ProcessFloorProgress lang={lang} />
 
         <ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {t.process.steps.map((item, idx) => (
@@ -313,9 +421,11 @@ export function ProcessSection({ t }: { t: Translations }) {
   );
 }
 
-export function ProjectsSection({ t }: { t: Translations }) {
+export function ProjectsSection({ t, lang }: { t: Translations; lang: Language }) {
   const [activeFilter, setActiveFilter] = useState<'all' | 'new' | 'turnkey' | 'renovation'>('all');
   const [filterSwitched, setFilterSwitched] = useState(false);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const filteredProjects =
     activeFilter === 'all'
@@ -336,15 +446,15 @@ export function ProjectsSection({ t }: { t: Translations }) {
   }, [activeFilter, filterSwitched]);
 
   return (
-    <section id="projects" className="py-16 sm:py-24 bg-white">
+    <section id="projects" className="py-10 sm:py-24 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6 mb-5 sm:mb-10">
           <div className="anim-projects-head max-w-2xl" data-scroll-anim>
-            <p className="text-sm font-semibold text-[#B46E00] mb-2">{t.projects.kicker}</p>
+            <SectionBrandMark kicker={t.projects.kicker} className="mb-1.5 sm:mb-2.5" />
             <h2 className="text-3xl sm:text-4xl font-bold text-[#062D55] leading-tight">
               {t.projects.heading}
             </h2>
-            <p className="mt-3 text-base text-[#525860] leading-relaxed">
+            <p className="mt-2 sm:mt-3 text-sm sm:text-base text-[#525860] leading-relaxed">
               {t.projects.subheading}
             </p>
           </div>
@@ -365,7 +475,7 @@ export function ProjectsSection({ t }: { t: Translations }) {
                     setActiveFilter(filter.key);
                   }}
                   aria-pressed={isActive}
-                  className={`min-h-[40px] px-4 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`min-h-[38px] sm:min-h-[40px] px-3.5 sm:px-4 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     isActive
                       ? 'bg-[#062D55] text-white shadow-sm'
                       : 'text-[#292929] hover:text-[#062D55] hover:bg-white'
@@ -378,7 +488,7 @@ export function ProjectsSection({ t }: { t: Translations }) {
           </div>
         </div>
 
-        <p className="text-xs font-medium text-[#525860] mb-6" aria-live="polite">
+        <p className="text-xs font-medium text-[#525860] mb-3 sm:mb-6" aria-live="polite">
           {t.projects.showingPrefix} {filteredProjects.length}{' '}
           {filteredProjects.length === 1
             ? t.projects.showingSingular
@@ -386,59 +496,114 @@ export function ProjectsSection({ t }: { t: Translations }) {
           {activeFilter !== 'all' ? ` ${t.projects.showingIn} ${activeFilterLabel}` : ''}.
         </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {filteredProjects.map((project, idx) => {
             const waText = `${t.hero.defaultWhatsappMessage}\n\n${project.title} (${project.categoryLabel}, ${project.plotSize})`;
             return (
-              <article
+              <TiltCard
                 key={project.id}
-                data-scroll-anim
                 style={{ '--anim-delay': `${idx * 85}ms` } as CSSProperties}
-                className="anim-project-curtain group flex flex-col rounded-2xl border border-[#D0D0D0] bg-white overflow-hidden hover:border-[#062D55]/50 hover:shadow-[0_12px_30px_rgba(6,45,85,0.08)] transition-all duration-200"
+                maxTilt={4.5}
+                className="anim-project-curtain group flex flex-col rounded-2xl border border-[#D0D0D0] bg-white overflow-hidden hover:border-[#062D55]/50 hover:shadow-[0_14px_34px_rgba(6,45,85,0.12)] transition-[border-color,box-shadow] duration-200"
               >
-                <ArchitecturalVisual
-                  variant={project.variant}
-                  title={project.title}
-                  representativeLabel={t.projects.representativeLabel}
-                />
+                <article className="flex flex-col h-full">
+                  {(() => {
+                    const photo = PROJECT_IMAGES[project.variant];
+                    const hasFailed = Boolean(failedImages[project.id]);
+                    if (hasFailed) {
+                      return (
+                        <ArchitecturalVisual
+                          variant={project.variant}
+                          title={project.title}
+                          representativeLabel={t.projects.representativeLabel}
+                        />
+                      );
+                    }
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => setLightboxIndex(idx)}
+                        aria-label={
+                          lang === 'hi'
+                            ? `${project.title} की फ़ोटो बड़ी करके देखें`
+                            : `View larger photo of ${project.title}`
+                        }
+                        className="relative aspect-[4/3] w-full overflow-hidden bg-[#062D55] text-left cursor-zoom-in block focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#F5A000]"
+                      >
+                        <img
+                          src={photo.src}
+                          alt={lang === 'hi' ? photo.altHi : photo.altEn}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          onError={() =>
+                            setFailedImages((prev) => ({ ...prev, [project.id]: true }))
+                          }
+                          className={`w-full h-full object-cover ${photo.objectClass} transition-transform duration-500 ease-out group-hover:scale-105`}
+                        />
+                        <div
+                          className="absolute inset-0 bg-gradient-to-t from-[#041F3B]/70 via-transparent to-[#041F3B]/35 pointer-events-none"
+                          aria-hidden="true"
+                        />
+                        <span className="absolute top-3 left-3 text-[10px] font-semibold tracking-[0.12em] uppercase text-white/95 drop-shadow-[0_1px_2px_rgba(4,31,59,0.85)]">
+                          {t.projects.representativeLabel}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-[#041F3B]/80 text-white border border-white/25 flex items-center justify-center opacity-90 group-hover:bg-[#F5A000] group-hover:text-[#062D55] group-hover:border-[#F5A000] transition-colors"
+                        >
+                          <Maximize2 className="w-4 h-4" />
+                        </span>
+                      </button>
+                    );
+                  })()}
 
-                <div className="p-6 flex flex-col flex-1">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#525860] mb-2">
-                    <span className="text-[#062D55] font-semibold">{project.categoryLabel}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">{project.plotSize}</span>
+                  <div className="p-4 sm:p-6 flex flex-col flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#525860] mb-1.5 sm:mb-2">
+                      <span className="text-[#062D55] font-semibold">{project.categoryLabel}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="tabular-nums">{project.plotSize}</span>
+                    </div>
+
+                    <h3 className="text-lg font-bold text-[#062D55] leading-snug">{project.title}</h3>
+                    <p className="mt-1 text-xs font-medium text-[#525860] flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#F5A000] shrink-0" aria-hidden="true" />
+                      <span>{project.location}</span>
+                    </p>
+
+                    <p className="mt-2 sm:mt-3 text-sm text-[#525860] leading-relaxed flex-1">
+                      {project.description}
+                    </p>
+
+                    <div className="mt-3.5 pt-3 sm:mt-5 sm:pt-4 border-t border-[#EAECEF]">
+                      <a
+                        href={buildWhatsAppUrl(waText)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#062D55] hover:text-[#B46E00] transition-colors min-h-[36px]"
+                      >
+                        <MessageCircle className="w-4 h-4 text-[#F5A000]" aria-hidden="true" />
+                        <span>{t.projects.ctaLink}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[#525860]" aria-hidden="true" />
+                      </a>
+                    </div>
                   </div>
-
-                  <h3 className="text-lg font-bold text-[#062D55] leading-snug">{project.title}</h3>
-                  <p className="mt-1 text-xs font-medium text-[#525860] flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#F5A000] shrink-0" aria-hidden="true" />
-                    <span>{project.location}</span>
-                  </p>
-
-                  <p className="mt-3 text-sm text-[#525860] leading-relaxed flex-1">
-                    {project.description}
-                  </p>
-
-                  <div className="mt-5 pt-4 border-t border-[#EAECEF]">
-                    <a
-                      href={buildWhatsAppUrl(waText)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-bold text-[#062D55] hover:text-[#B46E00] transition-colors min-h-[36px]"
-                    >
-                      <MessageCircle className="w-4 h-4 text-[#F5A000]" aria-hidden="true" />
-                      <span>{t.projects.ctaLink}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[#525860]" aria-hidden="true" />
-                    </a>
-                  </div>
-                </div>
-              </article>
+                </article>
+              </TiltCard>
             );
           })}
         </div>
 
-        <SectionActionStrip t={t} />
+        <SectionActionStrip t={t} compactMobile />
       </div>
+
+      <ProjectLightbox
+        projects={filteredProjects}
+        activeIndex={lightboxIndex}
+        lang={lang}
+        t={t}
+        onClose={() => setLightboxIndex(null)}
+        onSelectIndex={setLightboxIndex}
+      />
     </section>
   );
 }
@@ -488,7 +653,7 @@ export function TestimonialsSection({ t }: { t: Translations }) {
           data-scroll-anim
         >
           <div className="max-w-xl">
-            <p className="text-sm font-semibold text-[#B46E00] mb-2">{t.testimonials.kicker}</p>
+            <SectionBrandMark kicker={t.testimonials.kicker} className="mb-2.5" />
             <h2 className="text-3xl sm:text-4xl font-bold text-[#062D55] leading-tight">
               {t.testimonials.heading}
             </h2>
@@ -645,7 +810,7 @@ export function FaqSection({ t }: { t: Translations }) {
     <section id="faq" className="py-16 sm:py-24 bg-[#F5F7FA] border-b border-[#D0D0D0]/70">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="anim-faq-head text-center mb-12" data-scroll-anim>
-          <p className="text-sm font-semibold text-[#B46E00] mb-2">{t.faq.kicker}</p>
+          <SectionBrandMark kicker={t.faq.kicker} align="center" className="mb-2.5" />
           <h2 className="text-3xl sm:text-4xl font-bold text-[#062D55] leading-tight">
             {t.faq.heading}
           </h2>

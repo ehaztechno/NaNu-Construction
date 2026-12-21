@@ -224,6 +224,8 @@ export interface Translations {
     openLabel: string;
     closeLabel: string;
     buttonLabel: string;
+    bubbleHint: string;
+    bubbleDismiss: string;
     subtitle: string;
     greeting: string;
     quickPromptsLabel: string;
@@ -749,6 +751,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       openLabel: 'Open WhatsApp quick chat',
       closeLabel: 'Close WhatsApp quick chat',
       buttonLabel: 'Quick Chat',
+      bubbleHint: 'Chat & relax — we’ve got it!',
+      bubbleDismiss: 'Dismiss message',
       subtitle: 'K.L. Kydgunj, Prayagraj',
       greeting:
         'Hello! Planning a home in Prayagraj? Tap a topic below or type a quick note to open WhatsApp directly with our team.',
@@ -1295,6 +1299,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       openLabel: 'व्हाट्सएप क्विक चैट खोलें',
       closeLabel: 'व्हाट्सएप क्विक चैट बंद करें',
       buttonLabel: 'क्विक चैट',
+      bubbleHint: 'चैट करें और बेफ़िक्र रहें!',
+      bubbleDismiss: 'संदेश छुपाएं',
       subtitle: 'के.एल. कीडगंज, प्रयागराज',
       greeting:
         'नमस्ते! प्रयागराज में घर बनवाने की योजना है? नीचे कोई विषय चुनें या छोटा संदेश लिखकर सीधे व्हाट्सएप पर हमसे जुड़ें।',

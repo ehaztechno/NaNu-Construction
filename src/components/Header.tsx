@@ -1,27 +1,31 @@
 import { useState, useEffect, type CSSProperties } from 'react';
 import { Menu, X, Phone, MessageCircle, ChevronRight, MapPin } from 'lucide-react';
 import { BUSINESS, buildWhatsAppUrl, type Language, type Translations } from '../data/translations';
+import { isPlainLeftClick, type AppRoute } from '../lib/router';
+import { LogoWorkerScene } from './LogoWorkerScene';
 
 interface HeaderProps {
   t: Translations;
   lang: Language;
+  currentRoute: AppRoute;
+  onNavigate: (route: AppRoute) => void;
   onToggleLang: (next: Language) => void;
 }
 
-export function Header({ t, lang, onToggleLang }: HeaderProps) {
+export function Header({ t, lang, currentRoute, onNavigate, onToggleLang }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
 
   const address = lang === 'hi' ? BUSINESS.addressHi : BUSINESS.addressEn;
 
-  const navItems = [
-    { label: t.nav.home, href: '#home' },
-    { label: t.nav.services, href: '#services' },
-    { label: t.nav.process, href: '#process' },
-    { label: t.nav.projects, href: '#projects' },
-    { label: t.nav.about, href: '#about' },
-    { label: t.nav.contact, href: '#contact' },
+  const navItems: Array<{ label: string; href: AppRoute }> = [
+    { label: t.nav.home, href: '/' },
+    { label: t.nav.services, href: '/services' },
+    { label: t.nav.process, href: '/process' },
+    { label: t.nav.projects, href: '/projects' },
+    { label: t.nav.about, href: '/about' },
+    { label: t.nav.contact, href: '/contact' },
   ];
 
   useEffect(() => {
@@ -72,16 +76,17 @@ export function Header({ t, lang, onToggleLang }: HeaderProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-3 lg:gap-6">
           {/* Brand Logo */}
           <a
-            href="#home"
+            href="/"
+            onClick={(e) => {
+              if (isPlainLeftClick(e)) {
+                e.preventDefault();
+                onNavigate('/');
+              }
+            }}
             className="flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 rounded-md"
             aria-label="NaNu Construction"
           >
-            <img
-              src={BUSINESS.logoLightBg}
-              alt="NaNu Construction"
-              className="h-8 sm:h-10 w-auto object-contain"
-              referrerPolicy="no-referrer"
-            />
+            <LogoWorkerScene />
           </a>
 
           {/* Primary Navigation (desktop) */}
@@ -89,15 +94,29 @@ export function Header({ t, lang, onToggleLang }: HeaderProps) {
             aria-label="Primary navigation"
             className="hidden xl:flex items-center gap-6"
           >
-            {navItems.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-[#292929] hover:text-[#062D55] relative py-1 whitespace-nowrap shrink-0 transition-colors after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-[#F5A000] hover:after:w-full after:transition-all after:duration-200"
-              >
-                {link.label}
-              </a>
-            ))}
+            {navItems.map((link) => {
+              const isActive = currentRoute === link.href;
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={(e) => {
+                    if (isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      onNavigate(link.href);
+                    }
+                  }}
+                  className={`text-sm relative py-1 whitespace-nowrap shrink-0 transition-colors after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-[#F5A000] after:transition-all after:duration-200 ${
+                    isActive
+                      ? 'font-bold text-[#062D55] after:w-full'
+                      : 'font-medium text-[#292929] hover:text-[#062D55] after:w-0 hover:after:w-full'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
           </nav>
 
           {/* Right Controls: EN / हिंदी Toggle + Phone + Gold WhatsApp CTA + Hamburger */}
@@ -219,27 +238,43 @@ export function Header({ t, lang, onToggleLang }: HeaderProps) {
             </button>
           </div>
 
-          {/* Anchor Links with Generous 56px Tap Targets & Staggered Slide-In */}
+          {/* Page Links with Generous 58px Tap Targets & Staggered Slide-In */}
           <nav
-            aria-label="Mobile section links"
+            aria-label="Mobile page links"
             className="flex-1 overflow-y-auto px-4 py-4 divide-y divide-[#EAECEF]"
           >
-            {navItems.map((link, idx) => (
-              <a
-                key={link.href}
-                href={link.href}
-                tabIndex={menuOpen ? 0 : -1}
-                onClick={() => setMenuOpen(false)}
-                style={{ '--link-delay': `${menuOpen ? 50 + idx * 45 : 0}ms` } as CSSProperties}
-                className="mobile-drawer-link group flex items-center justify-between gap-3 min-h-[58px] px-4 py-3.5 text-[17px] font-semibold text-[#062D55] hover:bg-[#F5F7FA] active:bg-[#EDF1F6] rounded-xl transition-colors"
-              >
-                <span>{link.label}</span>
-                <ChevronRight
-                  className="w-5 h-5 text-[#F5A000] shrink-0 group-hover:translate-x-1 transition-transform"
-                  aria-hidden="true"
-                />
-              </a>
-            ))}
+            {navItems.map((link, idx) => {
+              const isActive = currentRoute === link.href;
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  tabIndex={menuOpen ? 0 : -1}
+                  onClick={(e) => {
+                    if (isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      setMenuOpen(false);
+                      onNavigate(link.href);
+                    }
+                  }}
+                  style={{ '--link-delay': `${menuOpen ? 50 + idx * 45 : 0}ms` } as CSSProperties}
+                  className={`mobile-drawer-link group flex items-center justify-between gap-3 min-h-[58px] px-4 py-3.5 text-[17px] rounded-xl transition-colors ${
+                    isActive
+                      ? 'font-bold text-[#062D55] bg-[#F5F7FA]'
+                      : 'font-semibold text-[#062D55] hover:bg-[#F5F7FA] active:bg-[#EDF1F6]'
+                  }`}
+                >
+                  <span>{link.label}</span>
+                  <ChevronRight
+                    className={`w-5 h-5 shrink-0 group-hover:translate-x-1 transition-transform ${
+                      isActive ? 'text-[#062D55]' : 'text-[#F5A000]'
+                    }`}
+                    aria-hidden="true"
+                  />
+                </a>
+              );
+            })}
           </nav>
 
           {/* Drawer Footer: Direct Call & WhatsApp Buttons + Address */}

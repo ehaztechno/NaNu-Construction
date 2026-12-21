@@ -7,18 +7,19 @@ import {
   type Language,
 } from './data/translations';
 import { Header } from './components/Header';
-import { HeroSection } from './components/HeroSection';
-import {
-  FaqSection,
-  ProcessSection,
-  ProjectsSection,
-  ServicesSection,
-  TestimonialsSection,
-  WhyChooseSection,
-} from './components/ShowcaseSections';
-import { ContactSection } from './components/ContactSection';
 import { LegalModal, type LegalDocType } from './components/LegalModal';
 import { WhatsAppWidget } from './components/WhatsAppWidget';
+import { SITE_IMAGES } from './lib/images';
+import { BlueprintPreloader } from './components/BlueprintPreloader';
+import { BuildProgressRail } from './components/BuildProgressRail';
+import { SectionBrandMark } from './components/SectionBrandMark';
+import { isPlainLeftClick, useAppRoute, type AppRoute } from './lib/router';
+import { HomePage } from './pages/HomePage';
+import { ServicesPage } from './pages/ServicesPage';
+import { ProcessPage } from './pages/ProcessPage';
+import { ProjectsPage } from './pages/ProjectsPage';
+import { AboutPage } from './pages/AboutPage';
+import { ContactPage } from './pages/ContactPage';
 
 const LANG_STORAGE_KEY = 'nanu_construction_lang';
 
@@ -33,9 +34,11 @@ function getInitialLanguage(): Language {
 }
 
 export default function App() {
+  const { route, navigate } = useAppRoute();
   const [lang, setLang] = useState<Language>(getInitialLanguage);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [legalDoc, setLegalDoc] = useState<LegalDocType>(null);
+  const [ctaImgFailed, setCtaImgFailed] = useState(false);
 
   const t = TRANSLATIONS[lang];
   const address = lang === 'hi' ? BUSINESS.addressHi : BUSINESS.addressEn;
@@ -53,7 +56,23 @@ export default function App() {
     document.documentElement.lang = lang;
   }, [lang]);
 
-  // Unique per-section scroll reveals respecting reduced motion
+  // Dynamic page titles per route
+  useEffect(() => {
+    const titleMap: Record<AppRoute, string> = {
+      '/':
+        lang === 'hi'
+          ? 'NaNu Construction | प्रयागराज में भरोसेमंद मकान निर्माण'
+          : 'NaNu Construction | House Construction in Prayagraj',
+      '/services': `${t.nav.services} | NaNu Construction`,
+      '/process': `${t.nav.process} | NaNu Construction`,
+      '/projects': `${t.nav.projects} | NaNu Construction`,
+      '/about': `${t.nav.about} | NaNu Construction`,
+      '/contact': `${t.nav.contact} | NaNu Construction`,
+    };
+    document.title = titleMap[route];
+  }, [route, lang, t.nav]);
+
+  // Re-run scroll reveal observer whenever the active page changes
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const elements = document.querySelectorAll('[data-scroll-anim]');
@@ -72,44 +91,65 @@ export default function App() {
           }
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -28px 0px' }
+      { threshold: 0.06, rootMargin: '0px 0px -20px 0px' }
     );
 
     elements.forEach((el) => observer.observe(el));
 
-    // Safety check for elements already inside or above the viewport on load
+    // Reveal items already in viewport immediately after route mount
     const safetyTimer = window.setTimeout(() => {
       elements.forEach((el) => {
-        if (el.getBoundingClientRect().top < window.innerHeight * 0.96) {
+        if (el.getBoundingClientRect().top < window.innerHeight * 1.05) {
           el.classList.add('is-visible');
           observer.unobserve(el);
         }
       });
-    }, 320);
+    }, 180);
 
     return () => {
       observer.disconnect();
       window.clearTimeout(safetyTimer);
     };
-  }, []);
+  }, [route]);
 
   useEffect(() => {
-    const onScroll = () => setShowBackToTop(window.scrollY > 520);
+    const onScroll = () => setShowBackToTop(window.scrollY > 420);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const navItems = [
-    { label: t.nav.home, href: '#home' },
-    { label: t.nav.services, href: '#services' },
-    { label: t.nav.process, href: '#process' },
-    { label: t.nav.projects, href: '#projects' },
-    { label: t.nav.about, href: '#about' },
-    { label: t.nav.contact, href: '#contact' },
+  const navItems: Array<{ label: string; href: AppRoute }> = [
+    { label: t.nav.home, href: '/' },
+    { label: t.nav.services, href: '/services' },
+    { label: t.nav.process, href: '/process' },
+    { label: t.nav.projects, href: '/projects' },
+    { label: t.nav.about, href: '/about' },
+    { label: t.nav.contact, href: '/contact' },
   ];
+
+  const renderPage = () => {
+    switch (route) {
+      case '/services':
+        return <ServicesPage t={t} lang={lang} onNavigate={navigate} />;
+      case '/process':
+        return <ProcessPage t={t} lang={lang} onNavigate={navigate} />;
+      case '/projects':
+        return <ProjectsPage t={t} lang={lang} onNavigate={navigate} />;
+      case '/about':
+        return <AboutPage t={t} lang={lang} onNavigate={navigate} />;
+      case '/contact':
+        return <ContactPage t={t} lang={lang} onNavigate={navigate} />;
+      case '/':
+      default:
+        return <HomePage t={t} lang={lang} onNavigate={navigate} />;
+    }
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#292929] pb-[58px] md:pb-0">
+      {/* Opening Blueprint Curtain Reveal (~1s) */}
+      <BlueprintPreloader lang={lang} />
+
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#F5A000] focus:text-[#062D55] focus:font-bold"
@@ -120,44 +160,39 @@ export default function App() {
       <Header
         t={t}
         lang={lang}
+        currentRoute={route}
+        onNavigate={navigate}
         onToggleLang={handleToggleLang}
       />
 
-      <main id="main-content" className="flex-1">
-        {/* Hero with Direct Call & WhatsApp Card */}
-        <HeroSection t={t} lang={lang} />
+      <main key={route} id="main-content" className="flex-1">
+        {renderPage()}
 
-        {/* Services */}
-        <ServicesSection t={t} />
-
-        {/* Why Choose / About */}
-        <WhyChooseSection t={t} />
-
-        {/* 6-Step Process */}
-        <ProcessSection t={t} />
-
-        {/* Filterable Project Showcase */}
-        <ProjectsSection t={t} />
-
-        {/* Testimonials Slider (Placeholders) */}
-        <TestimonialsSection t={t} />
-
-        {/* Accessible FAQ Accordion */}
-        <FaqSection t={t} />
-
-        {/* Direct Call & WhatsApp Contact Hub */}
-        <ContactSection t={t} lang={lang} />
-
-        {/* Final Full-Width CTA Section — Center-Out Aperture Wipe */}
+        {/* Final Full-Width CTA Section — Shown on every page */}
         <section id="final-cta" className="relative bg-[#062D55] text-white overflow-hidden">
-          <div className="absolute inset-0 blueprint-grid opacity-60 pointer-events-none" aria-hidden="true" />
+          {!ctaImgFailed && (
+            <img
+              src={SITE_IMAGES.duplexTurnkey}
+              alt=""
+              aria-hidden="true"
+              onError={() => setCtaImgFailed(true)}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-30 pointer-events-none"
+            />
+          )}
+          <div
+            className="absolute inset-0 bg-gradient-to-r from-[#041F3B]/95 via-[#062D55]/85 to-[#041F3B]/80 pointer-events-none"
+            aria-hidden="true"
+          />
+          <div className="absolute inset-0 blueprint-grid opacity-25 pointer-events-none" aria-hidden="true" />
           <div
             data-scroll-anim
             className="anim-cta-aperture relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16"
           >
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div className="max-w-2xl">
-                <p className="text-sm font-semibold text-[#F5A000] mb-2">{t.finalCta.kicker}</p>
+                <SectionBrandMark tone="dark" kicker={t.finalCta.kicker} className="mb-2.5" />
                 <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight">
                   {t.finalCta.heading}
                 </h2>
@@ -205,7 +240,13 @@ export default function App() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
             <div>
               <a
-                href="#home"
+                href="/"
+                onClick={(e) => {
+                  if (isPlainLeftClick(e)) {
+                    e.preventDefault();
+                    navigate('/');
+                  }
+                }}
                 className="inline-flex items-center bg-white rounded-xl px-3.5 py-2 mb-4"
                 aria-label="NaNu Construction"
               >
@@ -222,16 +263,29 @@ export default function App() {
             <div>
               <h3 className="text-sm font-bold text-white mb-4">{t.footer.quickLinksTitle}</h3>
               <ul className="space-y-2.5 text-sm">
-                {navItems.map((link) => (
-                  <li key={link.href}>
-                    <a
-                      href={link.href}
-                      className="text-[#CBD5E1] hover:text-[#F5A000] transition-colors"
-                    >
-                      {link.label}
-                    </a>
-                  </li>
-                ))}
+                {navItems.map((link) => {
+                  const isActive = route === link.href;
+                  return (
+                    <li key={link.href}>
+                      <a
+                        href={link.href}
+                        onClick={(e) => {
+                          if (isPlainLeftClick(e)) {
+                            e.preventDefault();
+                            navigate(link.href);
+                          }
+                        }}
+                        className={`transition-colors ${
+                          isActive
+                            ? 'text-[#F5A000] font-semibold'
+                            : 'text-[#CBD5E1] hover:text-[#F5A000]'
+                        }`}
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 
@@ -326,6 +380,8 @@ export default function App() {
           <ArrowUp className="w-5 h-5" aria-hidden="true" />
         </button>
       )}
+
+      <BuildProgressRail lang={lang} onNavigate={navigate} />
 
       <WhatsAppWidget t={t} />
 
